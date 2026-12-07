@@ -2,6 +2,24 @@
  * Utilitários e Formatação - Gerenciador Financeiro
  */
 
+// Sanitiza texto dinâmico antes de inserir em HTML para prevenir XSS
+function escapeHtml(value) {
+    if (value === null || value === undefined) return '';
+    return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+// Restringe classes de ícone FontAwesome a identificadores seguros
+function sanitizeIconClass(icon, fallback = 'fa-tag') {
+    if (typeof icon !== 'string') return fallback;
+    const trimmed = icon.trim();
+    return /^fa-[a-z0-9-]+$/i.test(trimmed) ? trimmed : fallback;
+}
+
 // Formata valores numéricos para a moeda brasileira (BRL)
 function formatCurrency(value) {
     if (value === null || value === undefined || isNaN(value)) {
@@ -101,7 +119,7 @@ function showToast(message, type = 'info', duration = 3500) {
 
     toast.innerHTML = `
         <i class="fas ${iconClass} text-lg"></i>
-        <div class="text-sm font-medium text-slate-800 flex-1 leading-snug">${message}</div>
+        <div class="text-sm font-medium text-slate-800 flex-1 leading-snug">${escapeHtml(message)}</div>
         <button class="text-slate-400 hover:text-slate-600 transition-colors ml-2" onclick="this.parentElement.remove()">
             <i class="fas fa-times text-xs"></i>
         </button>
@@ -146,7 +164,7 @@ function setButtonSubmitting(button, isSubmitting, loadingText = 'Salvando...') 
     if (isSubmitting) {
         button.disabled = true;
         button.dataset.originalHtml = button.innerHTML;
-        button.innerHTML = <span class="inline-flex items-center gap-2"><i class="fas fa-spinner fa-spin text-xs"></i>  + loadingText + </span>;
+        button.innerHTML = `<span class="inline-flex items-center gap-2"><i class="fas fa-spinner fa-spin text-xs"></i> ${escapeHtml(loadingText)}</span>`;
         button.classList.add('opacity-75', 'cursor-not-allowed');
     } else {
         button.disabled = false;

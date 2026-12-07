@@ -11,7 +11,7 @@ import java.util.Objects;
 
 @Entity
 @Table(name = "registros_idempotencia", uniqueConstraints = {
-        @UniqueConstraint(name = "uk_registros_idempotencia_chave", columnNames = {"chave"})
+        @UniqueConstraint(name = "uk_registros_idempotencia_usuario_chave", columnNames = {"usuario_id", "chave"})
 }, indexes = {
         @Index(name = "idx_registros_idempotencia_usuario", columnList = "usuario_id"),
         @Index(name = "idx_registros_idempotencia_expiracao", columnList = "data_expiracao")
@@ -24,7 +24,7 @@ public class RegistroIdempotencia {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 100)
+    @Column(nullable = false, length = 100)
     private String chave;
 
     @Column(name = "usuario_id", nullable = false)
@@ -95,6 +95,24 @@ public class RegistroIdempotencia {
         this.responseBody = responseBody;
     }
 
+    public void reiniciarProcessamento(String metodoHttp, String uriEndpoint, String requestHash, Integer ttlHoras) {
+        this.metodoHttp = metodoHttp.trim().toUpperCase();
+        this.uriEndpoint = uriEndpoint.trim();
+        this.requestHash = requestHash.trim();
+        this.status = StatusIdempotencia.PROCESSANDO;
+        this.responseStatusCode = null;
+        this.responseBody = null;
+        int horas = (ttlHoras != null && ttlHoras > 0) ? ttlHoras : 24;
+        this.dataExpiracao = LocalDateTime.now().plusHours(horas);
+    }
+
+    public boolean verificarCorrespondenciaRequisicao(String metodoHttp, String uriEndpoint, String hashAtual) {
+        if (metodoHttp == null || uriEndpoint == null || hashAtual == null) return false;
+        return Objects.equals(this.metodoHttp, metodoHttp.trim().toUpperCase())
+                && Objects.equals(this.uriEndpoint, uriEndpoint.trim())
+                && Objects.equals(this.requestHash, hashAtual.trim());
+    }
+
     public boolean verificarCorrespondenciaPayload(String hashAtual) {
         if (hashAtual == null) return false;
         return Objects.equals(this.requestHash, hashAtual.trim());
@@ -108,11 +126,11 @@ public class RegistroIdempotencia {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof RegistroIdempotencia that)) return false;
-        return Objects.equals(chave, that.chave);
+        return Objects.equals(chave, that.chave) && Objects.equals(usuarioId, that.usuarioId);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(chave);
+        return Objects.hash(chave, usuarioId);
     }
 }

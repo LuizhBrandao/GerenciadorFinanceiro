@@ -89,18 +89,18 @@ const contasModule = {
                             <i class="fas ${iconClass.split(' ')[0]}"></i>
                         </div>
                         <div>
-                            <h3 class="font-bold text-slate-800 text-base leading-tight">${conta.nome}</h3>
-                            <p class="text-xs text-slate-400 font-medium">${conta.instituicaoFinanceira || 'Instituição não informada'}</p>
+                            <h3 class="font-bold text-slate-800 text-base leading-tight">${escapeHtml(conta.nome)}</h3>
+                            <p class="text-xs text-slate-400 font-medium">${escapeHtml(conta.instituicaoFinanceira || 'Instituição não informada')}</p>
                         </div>
                     </div>
                     <div class="flex items-center gap-1">
-                        <button onclick="contasModule.verExtrato(${conta.id})" title="Ver Extrato" class="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors">
+                        <button onclick="contasModule.verExtrato(${Number(conta.id)})" title="Ver Extrato" class="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors">
                             <i class="fas fa-receipt text-xs"></i>
                         </button>
-                        <button onclick="contasModule.openEditContaModal(${conta.id})" title="Editar Conta" class="p-1.5 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-colors">
+                        <button onclick="contasModule.openEditContaModal(${Number(conta.id)})" title="Editar Conta" class="p-1.5 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-colors">
                             <i class="fas fa-edit text-xs"></i>
                         </button>
-                        <button onclick="contasModule.excluirConta(${conta.id}, '${conta.nome}')" title="Excluir Conta" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors">
+                        <button data-conta-nome="${escapeHtml(conta.nome)}" onclick="contasModule.excluirConta(${Number(conta.id)}, this.dataset.contaNome)" title="Excluir Conta" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors">
                             <i class="fas fa-trash text-xs"></i>
                         </button>
                     </div>
@@ -414,8 +414,8 @@ const contasModule = {
                                         <i class="fas ${iconClass.split(' ')[0]}"></i>
                                     </div>
                                     <div>
-                                        <p class="text-sm font-semibold text-slate-800">${t.descricao}</p>
-                                        <p class="text-xs text-slate-400">${formatDate(t.dataTransacao)} • ${catNome}</p>
+                                        <p class="text-sm font-semibold text-slate-800">${escapeHtml(t.descricao)}</p>
+                                        <p class="text-xs text-slate-400">${formatDate(t.dataTransacao)} • ${escapeHtml(catNome)}</p>
                                     </div>
                                 </div>
                                 <div class="text-right">

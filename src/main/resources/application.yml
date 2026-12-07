@@ -16,11 +16,11 @@ spring:
         jdbc:
           time_zone: America/Sao_Paulo
 
-# Configurações padrão da API de Segurança / JWT
+# Configurações padrão da API de Segurança / JWT (sem fallback em prod — fail-fast)
 api:
   security:
     token:
-      secret: ${JWT_SECRET:dev_super_secret_jwt_key_gerenciador_financeiro_2026}
+      secret: ${JWT_SECRET}
 
 # Configurações do OpenAPI / Swagger
 springdoc:
@@ -31,12 +31,14 @@ springdoc:
     operationsSorter: method
     tagsSorter: alpha
 
-# Configurações de Webhooks e Pagamentos
+# Configurações de Webhooks e Pagamentos (sem fallback em prod — fail-fast)
 webhook:
   stripe:
-    secret: ${STRIPE_WEBHOOK_SECRET:whsec_test_secret_key_default}
+    secret: ${STRIPE_WEBHOOK_SECRET}
     tolerance-seconds: 300
 
-# Flag de controle de carga de dados demo
+# Flag de controle de carga de dados demo e CORS
 app:
   seed-demo-data: false
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:8080,http://127.0.0.1:8080}

@@ -188,21 +188,21 @@ const transacoesModule = {
                     <td class="px-5 py-3.5 whitespace-nowrap">
                         <div class="flex flex-col">
                             <div class="flex items-center gap-1.5">
-                                <span class="font-semibold text-slate-800 text-sm">${t.descricao}</span>
+                                <span class="font-semibold text-slate-800 text-sm">${escapeHtml(t.descricao)}</span>
                                 ${isRecorrente ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-purple-50 text-purple-600 border border-purple-200" title="Lançamento Recorrente / Fixo"><i class="fas fa-arrows-rotate mr-0.5"></i>Fixa</span>' : ''}
                                 ${isParcelado ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-600 border border-indigo-200" title="Lançamento Parcelado"><i class="fas fa-layer-group mr-0.5"></i>Parcelada</span>' : ''}
                             </div>
-                            ${t.observacao ? `<span class="text-xs text-slate-400 truncate max-w-xs">${t.observacao}</span>` : ''}
+                            ${t.observacao ? `<span class="text-xs text-slate-400 truncate max-w-xs">${escapeHtml(t.observacao)}</span>` : ''}
                         </div>
                     </td>
                     <td class="px-5 py-3.5 whitespace-nowrap">
                         <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg">
-                            <i class="fas ${t.categoria ? (t.categoria.icone || 'fa-tag') : 'fa-tag'} text-xs text-slate-500"></i>
-                            ${t.categoria ? t.categoria.nome : 'Sem Categoria'}
+                            <i class="fas ${sanitizeIconClass(t.categoria ? t.categoria.icone : null, 'fa-tag')} text-xs text-slate-500"></i>
+                            ${escapeHtml(t.categoria ? t.categoria.nome : 'Sem Categoria')}
                         </span>
                     </td>
                     <td class="px-5 py-3.5 whitespace-nowrap text-xs text-slate-600 font-medium">
-                        ${t.conta ? t.conta.nome : '-'}
+                        ${escapeHtml(t.conta ? t.conta.nome : '-')}
                     </td>
                     <td class="px-5 py-3.5 whitespace-nowrap">
                         <span class="badge ${badgeTipo}">${formatTipoTransacao(t.tipo)}</span>

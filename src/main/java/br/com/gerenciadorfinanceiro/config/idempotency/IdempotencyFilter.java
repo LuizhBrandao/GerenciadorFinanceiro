@@ -2,6 +2,7 @@ package br.com.gerenciadorfinanceiro.config.idempotency;
 
 import br.com.gerenciadorfinanceiro.model.Usuario;
 import br.com.gerenciadorfinanceiro.service.IdempotencyService;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -17,6 +18,9 @@ import org.springframework.web.util.ContentCachingResponseWrapper;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 @Component
 @Order(10)
@@ -27,6 +31,7 @@ public class IdempotencyFilter extends OncePerRequestFilter {
     public static final String REPLAYED_HEADER = "Idempotent-Replayed";
 
     private final IdempotencyService idempotencyService;
+    private final ObjectMapper objectMapper;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
@@ -43,7 +48,13 @@ public class IdempotencyFilter extends OncePerRequestFilter {
             return;
         }
 
-        CachedBodyHttpServletRequest cachedRequest = new CachedBodyHttpServletRequest(request);
+        CachedBodyHttpServletRequest cachedRequest;
+        try {
+            cachedRequest = new CachedBodyHttpServletRequest(request);
+        } catch (IllegalArgumentException ex) {
+            enviarRespostaErro(response, HttpServletResponse.SC_REQUEST_ENTITY_TOO_LARGE, "Payload Too Large", ex.getMessage(), request.getRequestURI());
+            return;
+        }
         ContentCachingResponseWrapper responseWrapper = new ContentCachingResponseWrapper(response);
 
         Long usuarioId = extrairUsuarioId();
@@ -98,14 +109,14 @@ public class IdempotencyFilter extends OncePerRequestFilter {
             String responseBody = new String(responseBytes, StandardCharsets.UTF_8);
 
             if (status < 500) {
-                idempotencyService.registrarConclusao(idempotencyKey, status, responseBody);
+                idempotencyService.registrarConclusao(idempotencyKey, usuarioId, status, responseBody);
             } else {
-                idempotencyService.registrarFalha(idempotencyKey, status, responseBody);
+                idempotencyService.registrarFalha(idempotencyKey, usuarioId, status, responseBody);
             }
 
             responseWrapper.copyBodyToResponse();
         } catch (Exception ex) {
-            idempotencyService.registrarFalha(idempotencyKey, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, ex.getMessage());
+            idempotencyService.registrarFalha(idempotencyKey, usuarioId, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, ex.getMessage());
             throw ex;
         }
     }
@@ -126,11 +137,14 @@ public class IdempotencyFilter extends OncePerRequestFilter {
         response.setStatus(status);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE + ";charset=UTF-8");
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-        String json = String.format(
-                "{\"timestamp\":\"%s\",\"status\":%d,\"error\":\"%s\",\"message\":\"%s\",\"path\":\"%s\"}",
-                java.time.Instant.now(), status, error, message, path
-        );
-        response.getOutputStream().write(json.getBytes(StandardCharsets.UTF_8));
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("timestamp", Instant.now().toString());
+        body.put("status", status);
+        body.put("error", error);
+        body.put("message", message);
+        body.put("path", path);
+        byte[] jsonBytes = objectMapper.writeValueAsBytes(body);
+        response.getOutputStream().write(jsonBytes);
         response.getOutputStream().flush();
     }
 }
