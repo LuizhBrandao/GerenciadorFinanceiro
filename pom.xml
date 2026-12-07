@@ -65,6 +65,17 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!-- Flyway Migrations (MySQL 8.4) -->
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-core</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-mysql</artifactId>
+        </dependency>
+
         <!-- OpenAPI / Swagger 3 -->
         <dependency>
             <groupId>org.springdoc</groupId>
