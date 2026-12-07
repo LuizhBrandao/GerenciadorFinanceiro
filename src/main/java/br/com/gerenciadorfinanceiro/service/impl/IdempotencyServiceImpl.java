@@ -74,70 +74,81 @@ public class IdempotencyServiceImpl implements IdempotencyService {
     public IdempotencyCheckResult verificarOuIniciar(String chave, Long usuarioId, String metodoHttp, String uriEndpoint, String requestHash) {
         validarChave(chave);
 
+        Long tenantId = (usuarioId != null) ? usuarioId : 0L;
+        String chaveLimpa = chave.trim();
+
         TransactionTemplate tx = new TransactionTemplate(transactionManager);
         tx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
 
         try {
             return tx.execute(status -> {
-                Optional<RegistroIdempotencia> existenteOpt = idempotenciaRepository.findByChave(chave.trim());
+                Optional<RegistroIdempotencia> existenteOpt = idempotenciaRepository.findByChaveAndUsuarioId(chaveLimpa, tenantId);
                 if (existenteOpt.isPresent()) {
                     RegistroIdempotencia reg = existenteOpt.get();
+                    if (reg.isExpirado() || reg.getStatus() == StatusIdempotencia.FALHA) {
+                        reg.reiniciarProcessamento(metodoHttp, uriEndpoint, requestHash, 24);
+                        idempotenciaRepository.saveAndFlush(reg);
+                        log.info("[Idempotência] Chave '{}' (usuario={}) reiniciada para reprocessamento.", chaveLimpa, tenantId);
+                        return IdempotencyCheckResult.criarNovo();
+                    }
                     if (reg.getStatus() == StatusIdempotencia.PROCESSANDO) {
-                        log.warn("[Idempotência] Chave '{}' já se encontra em processamento simultâneo.", chave);
+                        log.warn("[Idempotência] Chave '{}' (usuario={}) já se encontra em processamento simultâneo.", chaveLimpa, tenantId);
                         return IdempotencyCheckResult.criarEmProcessamento();
                     }
                     if (reg.getStatus() == StatusIdempotencia.CONCLUIDO) {
-                        if (!reg.verificarCorrespondenciaPayload(requestHash)) {
-                            log.warn("[Idempotência] Chave '{}' reenviada com corpo diferente do original.", chave);
+                        if (!reg.verificarCorrespondenciaRequisicao(metodoHttp, uriEndpoint, requestHash)) {
+                            log.warn("[Idempotência] Chave '{}' (usuario={}) reenviada com endpoint ou corpo diferente do original.", chaveLimpa, tenantId);
                             return IdempotencyCheckResult.criarPayloadDivergente();
                         }
-                        log.info("[Idempotência] Chave '{}' reutilizada com sucesso. Retornando resposta em cache.", chave);
+                        log.info("[Idempotência] Chave '{}' (usuario={}) reutilizada com sucesso. Retornando resposta em cache.", chaveLimpa, tenantId);
                         return IdempotencyCheckResult.criarConcluido(reg.getResponseStatusCode(), reg.getResponseBody());
                     }
                 }
 
                 RegistroIdempotencia novo = new RegistroIdempotencia(
-                        chave.trim(),
-                        usuarioId != null ? usuarioId : 0L,
+                        chaveLimpa,
+                        tenantId,
                         metodoHttp,
                         uriEndpoint,
                         requestHash,
                         24
                 );
                 idempotenciaRepository.saveAndFlush(novo);
-                log.info("[Idempotência] Nova chave '{}' registrada com status PROCESSANDO.", chave);
+                log.info("[Idempotência] Nova chave '{}' (usuario={}) registrada com status PROCESSANDO.", chaveLimpa, tenantId);
                 return IdempotencyCheckResult.criarNovo();
             });
         } catch (DataIntegrityViolationException ex) {
-            log.warn("[Idempotência] Colisão concorrente na inserção da chave '{}'. Retornando em processamento.", chave);
+            log.warn("[Idempotência] Colisão concorrente na inserção da chave '{}' (usuario={}). Retornando em processamento.", chaveLimpa, tenantId);
             return IdempotencyCheckResult.criarEmProcessamento();
         }
     }
 
     @Override
-    public void registrarConclusao(String chave, int statusCode, String responseBody) {
+    public void registrarConclusao(String chave, Long usuarioId, int statusCode, String responseBody) {
+        Long tenantId = (usuarioId != null) ? usuarioId : 0L;
         TransactionTemplate tx = new TransactionTemplate(transactionManager);
         tx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
 
         tx.executeWithoutResult(status -> {
-            idempotenciaRepository.findByChave(chave.trim()).ifPresent(reg -> {
+            idempotenciaRepository.findByChaveAndUsuarioId(chave.trim(), tenantId).ifPresent(reg -> {
                 reg.concluir(statusCode, responseBody);
                 idempotenciaRepository.saveAndFlush(reg);
-                log.info("[Idempotência] Chave '{}' marcada como CONCLUIDO com HTTP status {}.", chave, statusCode);
+                log.info("[Idempotência] Chave '{}' (usuario={}) marcada como CONCLUIDO com HTTP status {}.", chave, tenantId, statusCode);
             });
         });
     }
 
     @Override
-    public void registrarFalha(String chave, int statusCode, String responseBody) {
+    public void registrarFalha(String chave, Long usuarioId, int statusCode, String responseBody) {
+        Long tenantId = (usuarioId != null) ? usuarioId : 0L;
         TransactionTemplate tx = new TransactionTemplate(transactionManager);
         tx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
 
         tx.executeWithoutResult(status -> {
-            idempotenciaRepository.findByChave(chave.trim()).ifPresent(reg -> {
+            idempotenciaRepository.findByChaveAndUsuarioId(chave.trim(), tenantId).ifPresent(reg -> {
                 reg.falhar(statusCode, responseBody);
                 idempotenciaRepository.saveAndFlush(reg);
-                log.warn("[Idempotência] Chave '{}' marcada como FALHA com HTTP status {}.", chave, statusCode);
+                log.warn("[Idempotência] Chave '{}' (usuario={}) marcada como FALHA com HTTP status {}.", chave, tenantId, statusCode);
             });
         });
     }

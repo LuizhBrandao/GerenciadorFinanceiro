@@ -82,16 +82,16 @@ const categoriasModule = {
                 <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm hover-card flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3">
                         <div class="w-10 h-10 rounded-xl flex items-center justify-center text-base ${isReceita ? 'text-emerald-600 bg-emerald-50' : 'text-rose-600 bg-rose-50'}">
-                            <i class="fas ${icon}"></i>
+                            <i class="fas ${sanitizeIconClass(icon, isReceita ? 'fa-arrow-down' : 'fa-shopping-bag')}"></i>
                         </div>
                         <div>
-                            <h4 class="font-bold text-slate-800 text-sm leading-tight">${cat.nome}</h4>
-                            <p class="text-xs text-slate-400 font-medium">${cat.descricao || 'Sem descrição'}</p>
+                            <h4 class="font-bold text-slate-800 text-sm leading-tight">${escapeHtml(cat.nome)}</h4>
+                            <p class="text-xs text-slate-400 font-medium">${escapeHtml(cat.descricao || 'Sem descrição')}</p>
                         </div>
                     </div>
                     <div class="flex items-center gap-2">
                         <span class="badge ${badgeClass}">${formatTipoTransacao(cat.tipo)}</span>
-                        <button onclick="categoriasModule.excluirCategoria(${cat.id}, '${cat.nome}')" title="Excluir Categoria" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors">
+                        <button data-cat-nome="${escapeHtml(cat.nome)}" onclick="categoriasModule.excluirCategoria(${Number(cat.id)}, this.dataset.catNome)" title="Excluir Categoria" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors">
                             <i class="fas fa-trash text-xs"></i>
                         </button>
                     </div>

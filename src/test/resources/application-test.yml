@@ -12,6 +12,11 @@ spring:
       ddl-auto: create-drop
     show-sql: false
 
+api:
+  security:
+    token:
+      secret: test_jwt_secret_key_for_unit_and_integration_tests_only
+
 webhook:
   stripe:
     secret: whsec_test_secret_for_unit_tests_12345

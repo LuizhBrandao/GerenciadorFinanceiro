@@ -69,12 +69,14 @@ class RegistroIdempotenciaTest {
     }
 
     @Test
-    @DisplayName("Dois registros com mesma chave devem ser considerados iguais")
-    void deveGarantirIgualdadePorChave() {
+    @DisplayName("Dois registros devem ser iguais apenas quando compartilham a mesma chave e o mesmo usuário (isolamento multi-tenant)")
+    void deveGarantirIgualdadePorChaveEUsuario() {
         RegistroIdempotencia r1 = new RegistroIdempotencia("chave-uuid", 1L, "POST", "/transacoes", "hash", 24);
-        RegistroIdempotencia r2 = new RegistroIdempotencia("chave-uuid", 2L, "PATCH", "/contas", "outro-hash", 24);
+        RegistroIdempotencia r1MesmoUsuario = new RegistroIdempotencia("chave-uuid", 1L, "PATCH", "/contas", "outro-hash", 24);
+        RegistroIdempotencia r2OutroUsuario = new RegistroIdempotencia("chave-uuid", 2L, "POST", "/transacoes", "hash", 24);
 
-        assertEquals(r1, r2);
-        assertEquals(r1.hashCode(), r2.hashCode());
+        assertEquals(r1, r1MesmoUsuario);
+        assertEquals(r1.hashCode(), r1MesmoUsuario.hashCode());
+        assertNotEquals(r1, r2OutroUsuario);
     }
 }

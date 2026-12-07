@@ -19,7 +19,7 @@ public class WebhookSignatureVerifier {
 
     private static final String HMAC_SHA256 = "HmacSHA256";
 
-    @Value("${webhook.stripe.secret:whsec_test_secret_key_default}")
+    @Value("${webhook.stripe.secret}")
     private String defaultSecret;
 
     @Value("${webhook.stripe.tolerance-seconds:300}")

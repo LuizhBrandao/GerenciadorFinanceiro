@@ -100,13 +100,13 @@ const dashboardModule = {
                     <td class="py-3 px-4">
                         <div class="flex items-center gap-2.5">
                             <div class="w-8 h-8 rounded-lg flex items-center justify-center text-xs ${isReceita ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}">
-                                <i class="fas ${icon}"></i>
+                                <i class="fas ${sanitizeIconClass(icon, 'fa-tag')}"></i>
                             </div>
-                            <span class="font-semibold text-slate-800 text-xs">${t.descricao}</span>
+                            <span class="font-semibold text-slate-800 text-xs">${escapeHtml(t.descricao)}</span>
                         </div>
                     </td>
                     <td class="py-3 px-4 text-xs text-slate-500 whitespace-nowrap">
-                        ${t.contaNome || '-'}
+                        ${escapeHtml(t.contaNome || '-')}
                     </td>
                     <td class="py-3 px-4 whitespace-nowrap">
                         ${t.status === 'PENDENTE' ? `

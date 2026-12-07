@@ -107,14 +107,14 @@ const recorrenciasModule = {
                         <div class="flex items-start justify-between mb-3">
                             <div class="flex items-center gap-3">
                                 <div class="w-10 h-10 rounded-xl flex items-center justify-center text-base ${isReceita ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}">
-                                    <i class="fas ${catIcon}"></i>
+                                    <i class="fas ${sanitizeIconClass(catIcon, 'fa-tag')}"></i>
                                 </div>
                                 <div>
                                     <div class="flex items-center gap-2">
-                                        <h3 class="font-bold text-slate-800 text-base leading-tight">${rec.descricao}</h3>
+                                        <h3 class="font-bold text-slate-800 text-base leading-tight">${escapeHtml(rec.descricao)}</h3>
                                         ${statusBadge}
                                     </div>
-                                    <p class="text-xs text-slate-400 font-medium">${catNome} • ${contaNome}</p>
+                                    <p class="text-xs text-slate-400 font-medium">${escapeHtml(catNome)} • ${escapeHtml(contaNome)}</p>
                                 </div>
                             </div>
                             <span class="badge ${badgeTipo}">${formatTipoTransacao(rec.tipo)}</span>
@@ -128,7 +128,7 @@ const recorrenciasModule = {
                             <span class="text-[11px] text-slate-400">Último: ${ultimoLanc}</span>
                         </div>
 
-                        ${rec.observacao ? `<p class="text-xs text-slate-400 mb-3 italic">"${rec.observacao}"</p>` : ''}
+                        ${rec.observacao ? `<p class="text-xs text-slate-400 mb-3 italic">"${escapeHtml(rec.observacao)}"</p>` : ''}
                     </div>
 
                     <div class="pt-3 border-t border-slate-100 flex items-center justify-between mt-2">
@@ -146,7 +146,7 @@ const recorrenciasModule = {
                             <button onclick="recorrenciasModule.openEditRecorrenciaModal(${rec.id})" title="Editar" class="p-2 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-colors">
                                 <i class="fas fa-edit text-xs"></i>
                             </button>
-                            <button onclick="recorrenciasModule.excluirRecorrencia(${rec.id}, '${rec.descricao}')" title="Excluir" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors">
+                            <button data-rec-descricao="${escapeHtml(rec.descricao)}" onclick="recorrenciasModule.excluirRecorrencia(${Number(rec.id)}, this.dataset.recDescricao)" title="Excluir" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors">
                                 <i class="fas fa-trash text-xs"></i>
                             </button>
                         </div>
