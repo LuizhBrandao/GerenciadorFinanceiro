@@ -1,0 +1,25 @@
+# Controle de versão e CI
+.git
+.gitignore
+.github
+
+# Builds locais e artefatos
+target
+*.log
+
+# IDEs e editores
+.idea
+.vscode
+*.iml
+
+# Segredos e variáveis de ambiente locais (CRÍTICO: nunca enviar ao Docker Daemon)
+.env
+.env.*
+!.env*.example
+
+# Documentação, scripts operacionais e materiais de estudo (>81 MB)
+docs
+scripts
+*.md
+docker-compose*.yml
+Fase 1 - Fundamentos de Desenvolvimento em Java
