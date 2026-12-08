@@ -272,8 +272,10 @@ public class TransacaoServiceImpl implements TransacaoService {
 
         if ((tipo == TipoTransacao.RECEITA && !isEstorno) || (tipo == TipoTransacao.DESPESA && isEstorno)) {
             contaService.creditarSaldo(conta.getId(), valor);
+            conta.creditar(valor);
         } else if ((tipo == TipoTransacao.DESPESA && !isEstorno) || (tipo == TipoTransacao.RECEITA && isEstorno)) {
             contaService.debitarSaldo(conta.getId(), valor);
+            conta.debitar(valor);
         }
     }
 }
