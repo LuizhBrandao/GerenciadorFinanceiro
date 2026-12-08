@@ -24,6 +24,10 @@ public class Transacao {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Version
+    @Column(name = "version", columnDefinition = "bigint default 0")
+    private Long version = 0L;
+
     @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "usuario_id", nullable = false)
@@ -141,6 +145,9 @@ public class Transacao {
         }
         if (this.transferencia == null) {
             this.transferencia = false;
+        }
+        if (this.version == null) {
+            this.version = 0L;
         }
     }
 

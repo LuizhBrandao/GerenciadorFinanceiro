@@ -18,6 +18,7 @@ public interface ContaService {
     ContaResponseDto buscarPorId(Long id, Long usuarioId);
 
     Conta buscarEntidadePorId(Long id, Long usuarioId);
+    Conta buscarEntidadePorIdComLock(Long id, Long usuarioId);
 
     ContaResponseDto criar(ContaRequestDto request, Usuario usuario);
 

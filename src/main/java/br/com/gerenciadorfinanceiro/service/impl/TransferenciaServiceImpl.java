@@ -51,14 +51,21 @@ public class TransferenciaServiceImpl implements TransferenciaService {
 
         BigDecimal quantia = ValorMonetario.ofPositivo(valor).quantia();
 
-        Conta origem = contaService.buscarEntidadePorId(contaOrigemId, usuarioId);
-        Conta destino = contaService.buscarEntidadePorId(contaDestinoId, usuarioId);
+        // Adquire locks pessimistas em ordem determinística (menor ID -> maior ID) para prevenir Deadlock circular
+        Long primeiroId = Math.min(contaOrigemId, contaDestinoId);
+        Long segundoId = Math.max(contaOrigemId, contaDestinoId);
+
+        Conta primeira = contaService.buscarEntidadePorIdComLock(primeiroId, usuarioId);
+        Conta segunda = contaService.buscarEntidadePorIdComLock(segundoId, usuarioId);
+
+        Conta origem = contaOrigemId.equals(primeiroId) ? primeira : segunda;
+        Conta destino = contaDestinoId.equals(primeiroId) ? primeira : segunda;
 
         // Operações atômicas no banco com conferência de saldo
         contaService.debitarSaldo(origem.getId(), quantia);
         contaService.creditarSaldo(destino.getId(), quantia);
-        try { origem.debitar(quantia); } catch (Exception ignored) {}
-        try { destino.creditar(quantia); } catch (Exception ignored) {}
+        origem.debitar(quantia);
+        destino.creditar(quantia);
 
         Categoria catSaida = resolverCategoriaTransferencia(origem.getUsuario(), TipoTransacao.DESPESA);
         Categoria catEntrada = resolverCategoriaTransferencia(destino.getUsuario(), TipoTransacao.RECEITA);

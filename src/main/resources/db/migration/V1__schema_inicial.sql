@@ -94,6 +94,7 @@ CREATE TABLE IF NOT EXISTS transacoes_recorrentes (
 
 CREATE TABLE IF NOT EXISTS transacoes (
     id BIGINT NOT NULL AUTO_INCREMENT,
+    version BIGINT DEFAULT 0,
     usuario_id BIGINT NOT NULL,
     descricao VARCHAR(150) NOT NULL,
     valor DECIMAL(19, 2) NOT NULL,
