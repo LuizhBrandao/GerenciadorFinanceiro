@@ -134,7 +134,8 @@ public class TransacaoServiceImpl implements TransacaoService {
     @Override
     @Transactional
     public TransacaoResponseDto atualizar(Long id, TransacaoRequestDto request, Long usuarioId) {
-        Transacao existente = buscarEntidadePorId(id, usuarioId);
+        Transacao existente = transacaoRepository.findByIdAndUsuarioIdForUpdate(id, usuarioId)
+                .orElseThrow(() -> new EntidadeNaoEncontradaException("Transação não encontrada ou não pertence ao usuário."));
 
         Conta contaAntiga = existente.getConta();
         TipoTransacao tipoAntigo = existente.getTipo();
@@ -174,7 +175,8 @@ public class TransacaoServiceImpl implements TransacaoService {
     @Override
     @Transactional
     public void excluir(Long id, Long usuarioId) {
-        Transacao transacao = buscarEntidadePorId(id, usuarioId);
+        Transacao transacao = transacaoRepository.findByIdAndUsuarioIdForUpdate(id, usuarioId)
+                .orElseThrow(() -> new EntidadeNaoEncontradaException("Transação não encontrada ou não pertence ao usuário."));
 
         if (transacao.getStatus() == StatusTransacao.PAGA && transacao.getConta() != null) {
             atualizarSaldoConta(transacao.getConta(), transacao.getTipo(), transacao.getValor(), true);
@@ -270,10 +272,10 @@ public class TransacaoServiceImpl implements TransacaoService {
 
         if ((tipo == TipoTransacao.RECEITA && !isEstorno) || (tipo == TipoTransacao.DESPESA && isEstorno)) {
             contaService.creditarSaldo(conta.getId(), valor);
-            try { conta.creditar(valor); } catch (Exception ignored) {}
+            conta.creditar(valor);
         } else if ((tipo == TipoTransacao.DESPESA && !isEstorno) || (tipo == TipoTransacao.RECEITA && isEstorno)) {
             contaService.debitarSaldo(conta.getId(), valor);
-            try { conta.debitar(valor); } catch (Exception ignored) {}
+            conta.debitar(valor);
         }
     }
 }

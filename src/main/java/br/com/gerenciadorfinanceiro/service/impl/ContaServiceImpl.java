@@ -52,6 +52,13 @@ public class ContaServiceImpl implements ContaService {
 
     @Override
     @Transactional
+    public Conta buscarEntidadePorIdComLock(Long id, Long usuarioId) {
+        return contaRepository.findByIdAndUsuarioIdForUpdate(id, usuarioId)
+                .orElseThrow(() -> new EntidadeNaoEncontradaException("Conta não encontrada ou não pertence ao usuário."));
+    }
+
+    @Override
+    @Transactional
     public ContaResponseDto criar(ContaRequestDto request, Usuario usuario) {
         BigDecimal saldoInicial = (request.saldo() != null) ? request.saldo() : BigDecimal.ZERO;
         Conta conta = new Conta(

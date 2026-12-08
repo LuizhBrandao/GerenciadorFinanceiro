@@ -20,7 +20,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -61,8 +60,8 @@ class TransferenciaServiceTest {
     @Test
     @DisplayName("Deve debitar da conta origem, creditar na conta destino e registrar lançamentos espelhados no extrato")
     void deveTransferirComSucesso() {
-        when(contaService.buscarEntidadePorId(10L, 1L)).thenReturn(contaOrigem);
-        when(contaService.buscarEntidadePorId(20L, 1L)).thenReturn(contaDestino);
+        when(contaService.buscarEntidadePorIdComLock(10L, 1L)).thenReturn(contaOrigem);
+        when(contaService.buscarEntidadePorIdComLock(20L, 1L)).thenReturn(contaDestino);
         when(categoriaRepository.findByUsuarioIdAndNomeIgnoreCaseAndTipo(eq(1L), anyString(), any(TipoTransacao.class)))
                 .thenReturn(Optional.empty());
         when(categoriaRepository.save(any(Categoria.class))).thenAnswer(inv -> inv.getArgument(0));
@@ -96,8 +95,8 @@ class TransferenciaServiceTest {
     @Test
     @DisplayName("Deve lancar excecao quando saldo for insuficiente na conta origem")
     void deveLancarExcecaoSaldoInsuficiente() {
-        when(contaService.buscarEntidadePorId(10L, 1L)).thenReturn(contaOrigem);
-        when(contaService.buscarEntidadePorId(20L, 1L)).thenReturn(contaDestino);
+        when(contaService.buscarEntidadePorIdComLock(10L, 1L)).thenReturn(contaOrigem);
+        when(contaService.buscarEntidadePorIdComLock(20L, 1L)).thenReturn(contaDestino);
         doThrow(new SaldoInsuficienteException("Saldo insuficiente"))
                 .when(contaService).debitarSaldo(10L, new BigDecimal("1500.00"));
 
